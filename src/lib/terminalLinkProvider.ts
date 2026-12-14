@@ -1,4 +1,4 @@
-import type { Terminal, ILinkProvider, ILink, IBufferRange } from "@xterm/xterm";
+import type { Terminal, ILinkProvider, ILink, ILinkHandler, IBufferRange } from "@xterm/xterm";
 import { api, openUrl } from "./tauri";
 
 // --- Regex patterns ---
@@ -143,6 +143,23 @@ export class TerminalLinkProvider implements ILinkProvider {
     private getCwd: () => string,
     private onFileOpen: OnFileOpen,
   ) {}
+
+  /**
+   * Handler for OSC 8 hyperlinks (what Claude Code and Codex print). xterm's
+   * own link provider claims those cells before ours and, without a handler,
+   * asks a "could potentially be dangerous" confirm() on every click. Opens
+   * them the same way as our URL links: Cmd+click, in the default browser.
+   * Non-http hyperlinks (file://, vscode://) stay ignored by xterm, so the
+   * visible path text still goes through our file-path links.
+   */
+  readonly oscLinkHandler: ILinkHandler = {
+    activate: (event, uri) => {
+      if (!this._cmdHeld) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openUrl(uri);
+    },
+  };
 
   get cmdHeld(): boolean {
     return this._cmdHeld;

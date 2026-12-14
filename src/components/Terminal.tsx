@@ -422,6 +422,7 @@ export function Terminal({ cwd, command, initialInput, exitOnComplete, ptyId: ex
       onFileOpen || noop,
     );
     const linkDisposable = term.registerLinkProvider(linkProvider);
+    term.options.linkHandler = linkProvider.oscLinkHandler;
 
     // Forward OSC 0/2 title changes to the parent.
     // Ignore shell-only title updates while Claude is likely active.
